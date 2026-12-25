@@ -30,6 +30,16 @@ Untuk memasang perintah `lirik`: `cargo install --path .`
 
 Tombol: `spasi` jeda, `+` / `-` geser lirik 0,25 detik, `q` keluar.
 
+## OLED tidak menyala?
+
+Alasannya tampil di baris bawah terminal, atau di stderr saat memakai `--headless`.
+
+| Pesan | Yang dicek |
+|---|---|
+| `izin ditolak` | Masukkan user ke grup port, lalu login ulang: `sudo usermod -aG uucp $USER` di Arch, `dialout` di Debian/Ubuntu |
+| `port tidak ada` | Kabel USB dan nama port, misalnya lewat `ls /dev/ttyACM* /dev/ttyUSB*` |
+| `port sedang dipakai` | Tutup program lain yang memakai port, misalnya serial monitor |
+
 ## Privasi
 
 Judul, artis, album, dan durasi lagu dikirim ke LRCLIB untuk mencari lirik. Dengan `--any-player`, judul video di browser juga ikut dikirim.

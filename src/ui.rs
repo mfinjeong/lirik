@@ -11,6 +11,7 @@ use ratatui::widgets::{LineGauge, Paragraph, Wrap};
 use crate::app::App;
 use crate::lrc::{self, LyricLine};
 use crate::lrclib::Lyrics;
+use crate::oled::Status;
 
 const ACCENT: Color = Color::Green;
 
@@ -137,11 +138,13 @@ fn status_line(app: &App) -> String {
         app.offset_ms as f64 / 1000.0
     );
     if let Some(oled) = &app.oled {
-        text.push_str(if oled.connected() {
-            " · OLED ●"
-        } else {
-            " · OLED ○"
-        });
+        match oled.status() {
+            Status::Connected => text.push_str(" · OLED ●"),
+            status => {
+                text.push_str(" · OLED ○ ");
+                text.push_str(status.label());
+            }
+        }
     }
     text
 }
@@ -154,6 +157,7 @@ fn clock(value: Duration) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::oled::Oled;
     use crate::player::{Snapshot, Track};
     use ratatui::{Terminal, backend::TestBackend};
 
@@ -187,6 +191,15 @@ mod tests {
         for text in ["Judul", "Artis", "satu", "dua", "tiga", "0:25 / 1:40"] {
             assert!(screen.contains(text), "{text} tidak ada di:\n{screen}");
         }
+    }
+
+    #[test]
+    fn shows_why_oled_is_offline() {
+        let mut app = app_at(25);
+        app.oled = Some(Oled::new("/dev/lirik-tidak-ada".into()));
+        app.update_oled();
+        let screen = render(&app, 80, 14);
+        assert!(screen.contains("OLED ○ port tidak ada"), "{screen}");
     }
 
     #[test]

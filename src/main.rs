@@ -67,10 +67,7 @@ fn main() -> Result<()> {
     };
 
     if args.headless {
-        loop {
-            session.tick();
-            thread::sleep(TICK);
-        }
+        session.run_headless();
     }
     let result = session.run_terminal(&mut ratatui::init());
     ratatui::restore();
@@ -85,6 +82,25 @@ struct Session {
 }
 
 impl Session {
+    /// Tanpa layar terminal, perubahan koneksi OLED ditulis ke stderr.
+    fn run_headless(&mut self) -> ! {
+        let mut reported = None;
+        loop {
+            self.tick();
+            let status = self.app.oled.as_ref().map(Oled::status);
+            if status != reported.as_ref() {
+                if let Some(status) = status {
+                    match status.hint() {
+                        Some(hint) => eprintln!("OLED: {}, {hint}", status.label()),
+                        None => eprintln!("OLED: {}", status.label()),
+                    }
+                }
+                reported = status.cloned();
+            }
+            thread::sleep(TICK);
+        }
+    }
+
     fn run_terminal(&mut self, terminal: &mut DefaultTerminal) -> Result<()> {
         loop {
             self.tick();
